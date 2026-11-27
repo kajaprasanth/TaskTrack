@@ -1,0 +1,781 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskTrack | Productivity Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .simple-view {
+            max-width: 900px;
+            margin: 45px auto;
+        }
+
+        .simple-view-card {
+            background: #fff;
+            border: 1px solid #eee8fb;
+            border-radius: 22px;
+            padding: 34px;
+            box-shadow: 0 12px 35px rgba(54, 26, 96, .06);
+        }
+
+        .simple-view-card h1 {
+            color: #24133f;
+            font-size: 32px;
+            margin: 8px 0;
+        }
+
+        .simple-view-intro {
+            color: #89839b;
+            margin-bottom: 28px;
+        }
+
+        .settings-option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            padding: 22px 0;
+            border-top: 1px solid #f0edf6;
+        }
+
+        .settings-option h3,
+        .help-item h3 {
+            color: #30234a;
+            margin: 0 0 7px;
+            font-size: 16px;
+        }
+
+        .settings-option p,
+        .help-item p {
+            color: #89839b;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .settings-option input,
+        .settings-option select {
+            max-width: 240px;
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e8e1f2;
+            border-radius: 10px;
+            font: inherit;
+        }
+
+        .view-message {
+            color: #6d43d8;
+            margin-top: 14px;
+        }
+
+        .help-item {
+            padding: 20px 0;
+            border-top: 1px solid #f0edf6;
+        }
+
+        /* NOTIFICATION PANEL */
+
+        .notification-wrapper {
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            background: #ef476f;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .notification-panel {
+            position: absolute;
+            top: 55px;
+            right: 0;
+            width: 310px;
+            max-width: calc(100vw - 40px);
+            padding: 18px;
+            background: #fff;
+            border: 1px solid #eee8fb;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(54, 26, 96, .15);
+            z-index: 1000;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .notification-header h3 {
+            margin: 0;
+            color: #30234a;
+            font-size: 16px;
+        }
+
+        .notification-header span {
+            color: #8b69d8;
+            font-size: 11px;
+        }
+
+        .notification-item {
+            margin-bottom: 9px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f8f5ff;
+            color: #55476c;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-item strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #30234a;
+        }
+
+        .notification-empty {
+            padding: 20px 5px;
+            color: #89839b;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            .simple-view-card {
+                padding: 22px;
+            }
+
+            .settings-option {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .settings-option input,
+            .settings-option select {
+                max-width: none;
+            }
+        }
+    </style>
+
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon">✓</span>
+            <h2>TaskTrack<span class="logo-dot">.</span></h2>
+        </div>
+
+        <p class="menu-title">MENU</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="#" class="nav-link active" data-view="dashboard">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-view="all-tasks">
+                <span>☷</span> All Tasks
+            </a>
+
+            <a href="#" class="nav-link" data-view="pending">
+                <span>◷</span> Pending
+            </a>
+
+            <a href="#" class="nav-link" data-view="completed">
+                <span>✓</span> Completed
+            </a>
+
+        </nav>
+
+        <p class="menu-title general-title">GENERAL</p>
+
+        <nav class="sidebar-menu">
+
+            <a href="#" class="nav-link" data-view="settings">
+                <span>⚙</span> Settings
+            </a>
+
+            <a href="#" class="nav-link" data-view="help">
+                <span>?</span> Help
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="footer-decoration">✦</div>
+            <p>Stay productive!</p>
+            <h3>Make every day count.</h3>
+            <span>Organize your life, one task at a time.</span>
+            <div class="footer-label">TASKTRACK © 2026</div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboardView">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div class="top-search">
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search your tasks..."
+                    >
+
+                    <span class="search-shortcut">⌘ K</span>
+                </div>
+
+                <div class="top-actions">
+
+                    <!-- NOTIFICATIONS -->
+                    <div class="notification-wrapper">
+
+                        <button
+                            class="icon-button"
+                            id="notificationBtn"
+                            type="button"
+                            title="Notifications"
+                            aria-expanded="false"
+                        >
+                            🔔
+                            <span id="notificationBadge" class="notification-badge hidden">0</span>
+                        </button>
+
+                        <div id="notificationPanel" class="notification-panel hidden">
+
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <span id="notificationCount">0 pending</span>
+                            </div>
+
+                            <div id="notificationList" class="notification-list">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PROFILE -->
+                    <div class="profile">
+
+                        <div class="profile-avatar">U</div>
+
+                        <div>
+                            <strong id="workspaceNameDisplay">My Workspace</strong>
+                            <small>Personal account</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- WELCOME SECTION -->
+            <section class="welcome-section">
+
+                <div>
+                    <p class="welcome-text">
+                        YOUR PRODUCTIVITY SPACE
+                    </p>
+
+                    <h1>Dashboard <span>✦</span></h1>
+
+                    <p class="subtitle">
+                        Plan, prioritize and accomplish your goals.
+                    </p>
+                </div>
+
+                <button id="addTaskBtn" class="add-task-btn" type="button">
+                    <span>＋</span> Add New Task
+                </button>
+
+            </section>
+
+
+            <!-- STATISTICS -->
+            <section class="stats-container">
+
+                <div class="stat-card stat-purple">
+
+                    <div class="stat-top">
+                        <span>Total Tasks</span>
+                        <span class="stat-symbol">↗</span>
+                    </div>
+
+                    <h2 id="totalTasks">0</h2>
+                    <p>All your activities</p>
+                    <div class="stat-decoration">✦</div>
+
+                </div>
+
+
+                <div class="stat-card stat-pink">
+
+                    <div class="stat-top">
+                        <span>Completed Tasks</span>
+                        <span class="stat-symbol">↗</span>
+                    </div>
+
+                    <h2 id="completedTasks">0</h2>
+                    <p>Successfully finished</p>
+                    <div class="stat-decoration">✓</div>
+
+                </div>
+
+
+                <div class="stat-card stat-lavender">
+
+                    <div class="stat-top">
+                        <span>Pending Tasks</span>
+                        <span class="stat-symbol">↗</span>
+                    </div>
+
+                    <h2 id="pendingTasks">0</h2>
+                    <p>Waiting for your action</p>
+                    <div class="stat-decoration">◷</div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ANALYTICS AND FOCUS -->
+            <section class="overview-grid">
+
+                <!-- ANALYTICS -->
+                <div class="analytics-card">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h2>Task Analytics</h2>
+                            <p>Your productivity at a glance.</p>
+                        </div>
+
+                        <span class="chart-tag">OVERVIEW</span>
+
+                    </div>
+
+
+                    <div class="analytics-content">
+
+                        <div class="analytics-number">
+
+                            <h2 id="analyticsCompleted">0</h2>
+
+                            <p>Tasks completed</p>
+
+                            <span>Keep up the great work!</span>
+
+                        </div>
+
+
+                        <div class="chart-area">
+
+                            <svg
+                                viewBox="0 0 400 155"
+                                preserveAspectRatio="none"
+                                class="chart-svg"
+                            >
+
+                                <defs>
+                                    <linearGradient
+                                        id="chartGradient"
+                                        x1="0"
+                                        y1="0"
+                                        x2="0"
+                                        y2="1"
+                                    >
+
+                                        <stop
+                                            offset="0%"
+                                            stop-color="#a77af5"
+                                            stop-opacity=".55"
+                                        />
+
+                                        <stop
+                                            offset="100%"
+                                            stop-color="#a77af5"
+                                            stop-opacity=".02"
+                                        />
+
+                                    </linearGradient>
+                                </defs>
+
+
+                                <path
+                                    d="M0 120 C40 110 45 80 85 95
+                                    S130 55 165 72 S220 95 250 48
+                                    S300 70 330 35 S370 30 400 10
+                                    L400 155 L0 155 Z"
+                                    fill="url(#chartGradient)"
+                                />
+
+
+                                <path
+                                    d="M0 120 C40 110 45 80 85 95
+                                    S130 55 165 72 S220 95 250 48
+                                    S300 70 330 35 S370 30 400 10"
+                                    fill="none"
+                                    stroke="#9562e9"
+                                    stroke-width="4"
+                                    stroke-linecap="round"
+                                />
+
+                            </svg>
+
+
+                            <div class="chart-days">
+                                <span>M</span>
+                                <span>T</span>
+                                <span>W</span>
+                                <span>T</span>
+                                <span>F</span>
+                                <span>S</span>
+                                <span>S</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DAILY FOCUS -->
+                <div class="focus-card">
+
+                    <div class="focus-icon">✦</div>
+
+                    <p>YOUR DAILY FOCUS</p>
+
+                    <h2>One task at a time.</h2>
+
+                    <p class="focus-description">
+                        Small progress every day leads to amazing results.
+                    </p>
+
+                    <div class="focus-bottom">
+                        <span>Stay consistent</span>
+                        <span>💜</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- TASK MANAGEMENT -->
+            <section class="task-section" id="taskSection">
+
+                <div class="section-header">
+
+                    <div>
+                        <p class="welcome-text">STAY ORGANIZED</p>
+
+                        <h2>My Tasks</h2>
+
+                        <p>
+                            Manage your daily activities and priorities.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        id="addTaskBtnSecondary"
+                        class="secondary-add-btn"
+                    >
+                        + New Task
+                    </button>
+
+                </div>
+
+
+                <!-- TASK FORM -->
+                <form id="taskForm" class="task-form hidden">
+
+                    <h3 id="formTitle">Create a New Task</h3>
+
+                    <div class="form-group">
+
+                        <label for="taskTitle">Task Name</label>
+
+                        <input
+                            type="text"
+                            id="taskTitle"
+                            placeholder="What do you want to accomplish?"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="taskPriority">Priority</label>
+
+                        <select id="taskPriority">
+
+                            <option value="Low">Low Priority</option>
+
+                            <option value="Medium" selected>
+                                Medium Priority
+                            </option>
+
+                            <option value="High">High Priority</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-actions">
+
+                        <button type="submit" id="saveTaskBtn">
+                            Save Task
+                        </button>
+
+                        <button type="button" id="cancelTaskBtn">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <!-- TASK FILTERS -->
+                <div class="task-controls">
+
+                    <div class="task-count-label">
+                        <span>☷</span> Your task list
+                    </div>
+
+                    <select id="priorityFilter">
+
+                        <option value="all">All Priorities</option>
+
+                        <option value="High">High Priority</option>
+
+                        <option value="Medium">Medium Priority</option>
+
+                        <option value="Low">Low Priority</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- TASK LIST -->
+                <div id="taskList" class="task-list">
+                </div>
+
+
+                <!-- EMPTY STATE -->
+                <div id="emptyState" class="empty-state hidden">
+
+                    <div class="empty-icon">✓</div>
+
+                    <h3>No tasks yet!</h3>
+
+                    <p>
+                        Add your first task and start being productive.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="main-footer">
+                Made with 💜 | TaskTrack Productivity Dashboard
+            </footer>
+
+        </div>
+
+
+        <!-- SETTINGS VIEW -->
+        <section id="settingsView" class="simple-view hidden">
+
+            <div class="simple-view-card">
+
+                <p class="welcome-text">PERSONALIZE YOUR SPACE</p>
+
+                <h1>Settings</h1>
+
+                <p class="simple-view-intro">
+                    Manage your TaskTrack preferences.
+                </p>
+
+
+                <div class="settings-option">
+
+                    <div>
+                        <h3>Workspace name</h3>
+                        <p>Choose a name for your personal workspace.</p>
+                    </div>
+
+                    <input
+                        id="workspaceNameInput"
+                        type="text"
+                        value="My Workspace"
+                        maxlength="40"
+                    >
+
+                </div>
+
+
+                <div class="settings-option">
+
+                    <div>
+                        <h3>Default task priority</h3>
+                        <p>Choose the priority selected when creating a new task.</p>
+                    </div>
+
+                    <select id="defaultPrioritySelect">
+
+                        <option value="Low">Low</option>
+
+                        <option value="Medium" selected>Medium</option>
+
+                        <option value="High">High</option>
+
+                    </select>
+
+                </div>
+
+
+                <button
+                    id="saveSettingsBtn"
+                    class="add-task-btn"
+                    type="button"
+                >
+                    Save Settings
+                </button>
+
+                <p
+                    id="settingsMessage"
+                    class="view-message"
+                    aria-live="polite"
+                ></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- HELP VIEW -->
+        <section id="helpView" class="simple-view hidden">
+
+            <div class="simple-view-card">
+
+                <p class="welcome-text">NEED A HAND?</p>
+
+                <h1>Help &amp; Guide</h1>
+
+                <p class="simple-view-intro">
+                    A quick guide to using your TaskTrack dashboard.
+                </p>
+
+
+                <div class="help-item">
+
+                    <h3>＋ Add a task</h3>
+
+                    <p>
+                        Choose Add New Task, enter a task name,
+                        select its priority, and save it.
+                    </p>
+
+                </div>
+
+
+                <div class="help-item">
+
+                    <h3>✓ Complete a task</h3>
+
+                    <p>
+                        Tick the checkbox beside a task to mark it completed.
+                        Untick it to make it pending again.
+                    </p>
+
+                </div>
+
+
+                <div class="help-item">
+
+                    <h3>✎ Edit or delete</h3>
+
+                    <p>
+                        Use the pencil button to edit a task
+                        or the trash button to delete it.
+                    </p>
+
+                </div>
+
+
+                <div class="help-item">
+
+                    <h3>⌕ Search and filter</h3>
+
+                    <p>
+                        Use the search box to find tasks and the priority
+                        dropdown to filter by priority. Use the sidebar
+                        to view pending or completed tasks.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
